@@ -1,36 +1,22 @@
 /**
- * Reddit API client — OAuth2 password grant, token caching, rate limit handling.
+ * Reddit API client — OAuth2 app-only (client_credentials) grant, token caching, rate limit handling.
+ * App-only tokens carry no user context, so they can only read public content.
  */
 
 const AUTH_URL = "https://www.reddit.com/api/v1/access_token";
 const API_BASE = "https://oauth.reddit.com";
 
-interface TokenData {
-  access_token: string;
-  expires_at: number;
-}
-
 export class RedditClient {
   private clientId: string;
   private clientSecret: string;
-  private username: string;
-  private password: string;
-  private userAgent: string;
+  private userAgent = "mcp:reddit-content:v1.0";
 
   private accessToken: string | null = null;
   private expiresAt = 0;
 
-  constructor(config: {
-    clientId: string;
-    clientSecret: string;
-    username: string;
-    password: string;
-  }) {
+  constructor(config: { clientId: string; clientSecret: string }) {
     this.clientId = config.clientId;
     this.clientSecret = config.clientSecret;
-    this.username = config.username;
-    this.password = config.password;
-    this.userAgent = `mcp:reddit-content:v1.0 (by /u/${this.username})`;
   }
 
   async authenticate(): Promise<void> {
@@ -43,11 +29,7 @@ export class RedditClient {
         "Content-Type": "application/x-www-form-urlencoded",
         "User-Agent": this.userAgent,
       },
-      body: new URLSearchParams({
-        grant_type: "password",
-        username: this.username,
-        password: this.password,
-      }),
+      body: new URLSearchParams({ grant_type: "client_credentials" }),
     });
 
     if (!resp.ok) {

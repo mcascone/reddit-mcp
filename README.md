@@ -11,7 +11,7 @@ npx -y @hamzashahbaz/reddit-mcp
 Or add it to Claude Code with environment variables:
 
 ```bash
-claude mcp add reddit -e REDDIT_CLIENT_ID=your_id -e REDDIT_CLIENT_SECRET=your_secret -e REDDIT_USERNAME=your_username -e REDDIT_PASSWORD=your_password -- npx -y @hamzashahbaz/reddit-mcp
+claude mcp add reddit -e REDDIT_CLIENT_ID=your_id -e REDDIT_CLIENT_SECRET=your_secret -- npx -y @hamzashahbaz/reddit-mcp
 ```
 
 ## Features
@@ -77,9 +77,7 @@ Add to your `.mcp.json` (Claude Code) or `claude_desktop_config.json` (Claude De
       "args": ["/path/to/reddit-mcp/dist/server.js"],
       "env": {
         "REDDIT_CLIENT_ID": "your_client_id",
-        "REDDIT_CLIENT_SECRET": "your_client_secret",
-        "REDDIT_USERNAME": "your_reddit_username",
-        "REDDIT_PASSWORD": "your_reddit_password"
+        "REDDIT_CLIENT_SECRET": "your_client_secret"
       }
     }
   }
@@ -110,7 +108,7 @@ Replace `/path/to/reddit-mcp` with the actual path to your cloned directory.
 ## How it works
 
 - Uses the **Reddit Data API** (REST) at `https://oauth.reddit.com`
-- Authenticates via OAuth 2.0 password grant (script app)
+- Authenticates via OAuth 2.0 app-only grant (`client_credentials`): no Reddit password needed, and the token can only read public content
 - All operations are read-only GET requests
 - Tokens cached in memory, auto-refreshed before expiry
 - Respects Reddit rate limits (100 req/min authenticated)

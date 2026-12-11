@@ -22,17 +22,15 @@ import {
 
 const clientId = process.env.REDDIT_CLIENT_ID;
 const clientSecret = process.env.REDDIT_CLIENT_SECRET;
-const username = process.env.REDDIT_USERNAME;
-const password = process.env.REDDIT_PASSWORD;
 
-if (!clientId || !clientSecret || !username || !password) {
+if (!clientId || !clientSecret) {
   process.stderr.write(
-    "Error: REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_USERNAME, and REDDIT_PASSWORD are required.\n"
+    "Error: REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET are required.\n"
   );
   process.exit(1);
 }
 
-const reddit = new RedditClient({ clientId, clientSecret, username, password });
+const reddit = new RedditClient({ clientId, clientSecret });
 
 const server = new McpServer({
   name: "Reddit Content",
@@ -40,6 +38,12 @@ const server = new McpServer({
 });
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
+
+// These values are interpolated into API paths, so restrict them to Reddit's
+// name charsets: "/", ".", "?" and "#" would let a caller reach other endpoints.
+const subredditName = z.string().regex(/^[A-Za-z0-9_]+$/, "Invalid subreddit name");
+const redditUsername = z.string().regex(/^[A-Za-z0-9_-]+$/, "Invalid username");
+const postId = z.string().regex(/^(t3_)?[a-z0-9]+$/, "Invalid post ID");
 
 interface ListingChild {
   kind: string;
@@ -76,7 +80,7 @@ server.tool(
   "Search Reddit for posts matching a query. Optionally limit to a specific subreddit.",
   {
     query: z.string().describe("Search query"),
-    subreddit: z.string().optional().describe("Limit search to this subreddit"),
+    subreddit: subredditName.optional().describe("Limit search to this subreddit"),
     sort: z
       .enum(["relevance", "hot", "top", "new"])
       .default("relevance")
@@ -117,7 +121,7 @@ server.tool(
   "get_subreddit_posts",
   "Get posts from a subreddit sorted by hot, new, top, or rising.",
   {
-    subreddit: z.string().describe("Subreddit name (without r/ prefix)"),
+    subreddit: subredditName.describe("Subreddit name (without r/ prefix)"),
     sort: z
       .enum(["hot", "new", "top", "rising"])
       .default("hot")
@@ -152,7 +156,7 @@ server.tool(
   "get_post_comments",
   "Get a post's details and its top-level comments. Accepts a post ID like 't3_abc123' or just 'abc123'.",
   {
-    post_id: z.string().describe("Post ID (e.g., 't3_abc123' or 'abc123')"),
+    post_id: postId.describe("Post ID (e.g., 't3_abc123' or 'abc123')"),
     sort: z
       .enum(["best", "top", "new", "controversial"])
       .default("best")
@@ -204,7 +208,7 @@ server.tool(
   "get_user_profile",
   "Get a Reddit user's profile info and recent activity (posts, comments, or both).",
   {
-    username: z.string().describe("Reddit username (without u/ prefix)"),
+    username: redditUsername.describe("Reddit username (without u/ prefix)"),
     content_type: z
       .enum(["overview", "posts", "comments"])
       .default("overview")
