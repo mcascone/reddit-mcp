@@ -9,7 +9,8 @@ const API_BASE = "https://oauth.reddit.com";
 export class RedditClient {
   private clientId: string;
   private clientSecret: string;
-  private userAgent = "mcp:reddit-content:v1.0";
+  // No username to identify the operator, so point Reddit at the project instead.
+  private userAgent = "mcp:reddit-content:v1.0 (+https://github.com/hamzashahbaz/reddit-mcp)";
 
   private accessToken: string | null = null;
   private expiresAt = 0;

@@ -41,7 +41,8 @@ const server = new McpServer({
 
 // These values are interpolated into API paths, so restrict them to Reddit's
 // name charsets: "/", ".", "?" and "#" would let a caller reach other endpoints.
-const subredditName = z.string().regex(/^[A-Za-z0-9_]+$/, "Invalid subreddit name");
+// "+" and "-" allow multireddit syntax like "pics+funny" or "all-pics".
+const subredditName = z.string().regex(/^[A-Za-z0-9_+-]+$/, "Invalid subreddit name");
 const redditUsername = z.string().regex(/^[A-Za-z0-9_-]+$/, "Invalid username");
 const postId = z.string().regex(/^(t3_)?[a-z0-9]+$/, "Invalid post ID");
 
